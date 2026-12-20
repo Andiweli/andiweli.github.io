@@ -25,18 +25,18 @@
     "emptyText": "Nothing listed yet – probably busy teaching old hardware new tricks.",
     "items": [
       {
-        "text": "AmiMAIL IMAP client for AmigaOS 3.2+ now updated to 3.3.1 with AmigaOS 3.9 compatibility. Needs AmiSSL5+, ReAction and internet. Explore now⏵",
+        "text": "AmiMAIL IMAP client for AmigaOS 3.2+ now updated to 3.4.1 with better HTML mail support. Needs AmiSSL5+, ReAction and internet. Explore now⏵",
         "url": "https://andiweli.itch.io/amimail",
-        "linkLabel": "Explore now⏵"
-      },
-      {
-        "text": "Gloom Reforged has been updated to 3.2 with new features and some Bugfixes. Explore now⏵",
-        "url": "https://andiweli.itch.io/gloom-reforged",
         "linkLabel": "Explore now⏵"
       },
       {
         "text": "CubeEvil4 Port (GameCube's Resident Evil 4) to Android... Latest release available, many extras and post effects! Explore now⏵",
         "url": "https://github.com/Andiweli/CubeEvil4-Android",
+        "linkLabel": "Explore now⏵"
+      },
+      {
+        "text": "Gloom Reforged has been updated to 3.2 with new features and some Bugfixes. Explore now⏵",
+        "url": "https://andiweli.itch.io/gloom-reforged",
         "linkLabel": "Explore now⏵"
       },
       {
