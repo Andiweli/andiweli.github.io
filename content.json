@@ -115,9 +115,17 @@
     "viewAllUrl": "https://github.com/Andiweli?tab=repositories",
     "items": [
       {
+        "title": "CubeEvil4",
+        "description": "GameCube to Android port of the 4th installation of a well known horror and survival game-series. Lot’s of optimisations and new features!",
+        "subtitle": "GameCube port on Android",
+        "tech": "C/C++",
+        "url": "https://github.com/Andiweli/CubeEvil4-Android",
+        "icon": "android"
+      },
+      {
         "title": "RetroTouch",
         "description": "An engine-agnostic touch-controls library for games. Lightweight, configurable and reusable touch-control overlay for Android games.",
-        "subtitle": "Kurzbeschreibung",
+        "subtitle": "Touch-Control overlay",
         "tech": "Library",
         "url": "https://github.com/Andiweli/RetroTouch",
         "icon": "android"
