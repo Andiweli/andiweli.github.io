@@ -25,7 +25,7 @@
     "emptyText": "Nothing listed yet – probably busy teaching old hardware new tricks.",
     "items": [
       {
-        "text": "Unofficial Android launcher for the iOS version of BioShock. It loads the original game code from your own IPA file. The game is not emulated and not rebuilt. Explore now⏵",
+        "text": "Unofficial Android launcher for the iOS version of BioShock. Loads the original game code from your own IPA. Not emulated and not rebuilt. Explore now⏵",
         "url": "https://github.com/Andiweli/BioShock-Android",
         "linkLabel": "Explore now⏵"
       },
