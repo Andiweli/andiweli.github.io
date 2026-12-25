@@ -110,6 +110,14 @@
     "viewAllUrl": "https://github.com/Andiweli?tab=repositories",
     "items": [
       {
+        "title": "ouyaWind",
+        "description": "The Elder Scrolls III: Morrowind on the OUYA (Android 4.1, Tegra 3), with Tribunal and Bloodmoon. It is a port of Vita-Wind, a Morrowind engine written for the PlayStation Vita.",
+        "subtitle": "Game port for OUYA",
+        "tech": "C++/Python",
+        "url": "https://github.com/Andiweli/ouyaWind",
+        "icon": "ouya"
+      },
+      {
         "title": "ouyaRim",
         "description": "The Elder Scrolls V: Skyrim on the OUYA (Android 4.1, Tegra 3). It is a port of OpenSK-Vita, a Skyrim engine written from scratch for the PlayStation Vita.",
         "subtitle": "Game port for OUYA",
