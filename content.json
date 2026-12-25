@@ -110,6 +110,14 @@
     "viewAllUrl": "https://github.com/Andiweli?tab=repositories",
     "items": [
       {
+        "title": "Halo Spartan Series",
+        "description": "Unofficial Android/OUYA launcher for the iOS version of Halo: Spartan Assault. It loads the original game code from your own IPA file.",
+        "subtitle": "Game port for Android",
+        "tech": "Tech",
+        "url": "https://github.com/Andiweli?tab=repositories&q=halo+spartan&type=&language=&sort=",
+        "icon": "android"
+      },
+      {
         "title": "ouyaWind",
         "description": "The Elder Scrolls III: Morrowind on the OUYA (Android 4.1, Tegra 3), with Tribunal and Bloodmoon. It is a port of Vita-Wind, a Morrowind engine written for the PlayStation Vita.",
         "subtitle": "Game port for OUYA",
