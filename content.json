@@ -124,7 +124,7 @@
       },
       {
         "title": "ouyaWind",
-        "description": "The Elder Scrolls III: Morrowind on the OUYA (Android 4.1, Tegra 3), with Tribunal and Bloodmoon. It is a port of Vita-Wind for the PlayStation Vita.",
+        "description": "The Elder Scrolls III: Morrowind on the OUYA (Android 4.1, Tegra 3), with Tribunal and Bloodmoon. It is a port of Vita-Wind for the PS Vita.",
         "subtitle": "Game port for OUYA",
         "tech": "C++/Python",
         "url": "https://github.com/Andiweli/ouyaWind",
