@@ -110,10 +110,18 @@
     "viewAllUrl": "https://github.com/Andiweli?tab=repositories",
     "items": [
       {
+        "title": "ouyaRim",
+        "description": "The Elder Scrolls V: Skyrim on the OUYA (Android 4.1, Tegra 3). It is a port of OpenSK-Vita, a Skyrim engine written from scratch for the PlayStation Vita.",
+        "subtitle": "Game port for OUYA",
+        "tech": "C/C++",
+        "url": "https://github.com/Andiweli/ouyaRim",
+        "icon": "ouya"
+      },
+      {
         "title": "Bioshock Android",
         "description": "Unofficial Android launcher for the iOS version of BioShock. It loads the original game code from your own IPA file and replaces the Apple system functions with Android ones.",
         "subtitle": "Game port for Android",
-        "tech": "Tech",
+        "tech": "C/C++",
         "url": "https://github.com/Andiweli/BioShock-Android",
         "icon": "android"
       },
