@@ -119,7 +119,7 @@
       },
       {
         "title": "ouyaWind",
-        "description": "The Elder Scrolls III: Morrowind on the OUYA (Android 4.1, Tegra 3), with Tribunal and Bloodmoon. It is a port of Vita-Wind, a Morrowind engine written for the PlayStation Vita.",
+        "description": "The Elder Scrolls III: Morrowind on the OUYA (Android 4.1, Tegra 3), with Tribunal and Bloodmoon. It is a port of Vita-Wind for the PlayStation Vita.",
         "subtitle": "Game port for OUYA",
         "tech": "C++/Python",
         "url": "https://github.com/Andiweli/ouyaWind",
@@ -135,7 +135,7 @@
       },
       {
         "title": "Bioshock Android",
-        "description": "Unofficial Android launcher for the iOS version of BioShock. It loads the original game code from your own IPA file and replaces the Apple system functions with Android ones.",
+        "description": "Unofficial Android/OUYA launcher for the iOS version of BioShock. It loads the original game code from your own IPA file and plays it on Android.",
         "subtitle": "Game port for Android",
         "tech": "C/C++",
         "url": "https://github.com/Andiweli/BioShock-Android",
