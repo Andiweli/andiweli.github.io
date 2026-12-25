@@ -110,6 +110,14 @@
     "viewAllUrl": "https://github.com/Andiweli?tab=repositories",
     "items": [
       {
+        "title": "Bioshock Android",
+        "description": "Unofficial Android launcher for the iOS version of BioShock. It loads the original game code from your own IPA file and replaces the Apple system functions with Android ones.",
+        "subtitle": "Game port for Android",
+        "tech": "Tech",
+        "url": "https://github.com/Andiweli/BioShock-Android",
+        "icon": "android"
+      },
+      {
         "title": "AmiMAIL",
         "description": "A new IMAP-Email client for AmigaOS 3.2+! Access your Emails via IMAP, manage your emails, write and reply to friends.",
         "subtitle": "IMAP Client for Amiga",
