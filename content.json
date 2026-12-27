@@ -186,7 +186,7 @@
       {
         "title": "Breathless Android",
         "description": "Breathless is a first-person shooter originally for Amiga. Explore hostile environments, fight enemies, collect weapons, find your way to the exit.",
-        "subtitle": "Amiga FPS on Android",
+        "subtitle": "Amiga FPS on Android/OUYA",
         "tech": "Assembly/C/C++",
         "url": "https://github.com/Andiweli/Breathless-Android",
         "icon": "android"
@@ -218,7 +218,7 @@
       {
         "title": "Unreal Android",
         "description": "Android port of the classic FPS, focused on SDL2/OpenGL ES rendering, mobile compatibility and Android devices using a controller.",
-        "subtitle": "Unreal (1998) Android port",
+        "subtitle": "Unreal (1998) Android/OUYA port",
         "tech": "C++ / SDL2",
         "url": "https://github.com/andiweli/Unreal-Android",
         "icon": "android"
@@ -226,7 +226,7 @@
       {
         "title": "Unreal Tournament '99",
         "description": "Android port of the classic Multiplayer FPS, focused on SDL2/OpenGL ES rendering, mobile compatibility and Android devices using a controller.",
-        "subtitle": "UT99 Android port",
+        "subtitle": "UT99 Android/OUYA port",
         "tech": "C++ / SDL2",
         "url": "https://github.com/Andiweli/UT99-Android",
         "icon": "android"
@@ -266,7 +266,7 @@
       {
         "title": "ZGLOOM-Android",
         "description": "Modern source port of the Amiga FPS GLOOM for Android with focus on OUYA and Android TV-style boxes.",
-        "subtitle": "Android build of Amiga Gloom",
+        "subtitle": "Android/OUYA build of Amiga Gloom",
         "tech": "C",
         "url": "https://github.com/andiweli/ZGloom-Android",
         "icon": "android"
