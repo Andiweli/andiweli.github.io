@@ -120,10 +120,18 @@
     "viewAllUrl": "https://github.com/Andiweli?tab=repositories",
     "items": [
       {
+        "title": "IB Android (Infinity Blade)",
+        "description": "Unofficial Android/OUYA launcher for the iOS version of Infinity Blade. It loads the original game code from your own IPA file.",
+        "subtitle": "Game port for Android/OUYA",
+        "tech": "C++",
+        "url": "https://github.com/Andiweli/IB-Android",
+        "icon": "ouya"
+      },
+      {
         "title": "Halo Spartan Series",
         "description": "Unofficial Android/OUYA launcher for the iOS version of Halo: Spartan Assault. It loads the original game code from your own IPA file.",
-        "subtitle": "Game port for Android",
-        "tech": "Tech",
+        "subtitle": "Game port for Android/OUYA",
+        "tech": "C++",
         "url": "https://github.com/Andiweli?tab=repositories&q=halo+spartan&type=&language=&sort=",
         "icon": "android"
       },
@@ -146,7 +154,7 @@
       {
         "title": "Bioshock Android",
         "description": "Unofficial Android/OUYA launcher for the iOS version of BioShock. It loads the original game code from your own IPA file and plays it on Android.",
-        "subtitle": "Game port for Android",
+        "subtitle": "Game port for Android/OUYA",
         "tech": "C/C++",
         "url": "https://github.com/Andiweli/BioShock-Android",
         "icon": "android"
