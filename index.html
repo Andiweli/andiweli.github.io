@@ -565,6 +565,59 @@
   gap: 18px;
   margin-top: 18px;
 }
+
+/* Core Projects: alles nach den ersten 6 Kacheln ist ein- und ausklappbar */
+.core-extra { overflow-anchor: none; }
+.core-more {
+  display: flow-root;
+  margin: 0 -12px;
+  padding: 0 12px;
+}
+.core-more[hidden] { display: none; }
+.core-more.is-animating { overflow: hidden; }
+.core-more .repo-card.is-waiting { opacity: 0; }
+
+.core-toggle-row {
+  position: sticky;
+  bottom: 18px;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+  pointer-events: none;
+}
+.core-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px;
+  border: 1px solid rgba(242,93,73,.35);
+  border-radius: 12px;
+  background: rgba(255,255,255,.94);
+  color: var(--accent);
+  font: inherit;
+  font-size: .94rem;
+  font-weight: 760;
+  box-shadow: 0 12px 30px rgba(26,22,18,.12);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background .2s ease, color .2s ease;
+}
+.core-toggle:focus-visible { outline: 3px solid rgba(242,93,73,.4); outline-offset: 3px; }
+@media (hover: hover) {
+  .core-toggle:hover { background: var(--accent); color: #fff; }
+}
+.core-toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .35s ease;
+}
+.core-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
     
     .repo-card {
       min-height: 158px;
@@ -682,6 +735,9 @@
       vita: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="11" rx="3"/><path d="M8 17h8M9 20h6M7.2 9.5h3.2M8.8 8v3M15.2 9.5h.01M17.4 11.4h.01"/></svg>'
     };
 
+    // So viele Core Projects sind immer sichtbar, der Rest ist ausklappbar.
+    const CORE_VISIBLE = 6;
+
     function escapeHtml(value) {
       return String(value ?? '')
         .replaceAll('&', '&amp;')
@@ -731,7 +787,8 @@
             <div class="repo-meta"><span>${escapeHtml(item.subtitle)}</span><span>${escapeHtml(item.tech)}</span></div>
           </a>
         `;
-      }).join('');
+      });
+      const coreHiddenCount = Math.max(0, coreCards.length - CORE_VISIBLE);
 
       document.getElementById('app').innerHTML = `
         <section id="home" class="hero">
@@ -783,7 +840,19 @@
             <div class="section-line"></div>
             <a class="view-link" href="${escapeHtml(core.viewAllUrl)}" target="_blank" rel="noopener">${escapeHtml(core.viewAllLabel)}</a>
           </div>
-          <div class="core-grid">${coreCards}</div>
+          <div class="core-grid">${coreCards.slice(0, CORE_VISIBLE).join('')}</div>
+          ${coreHiddenCount ? `
+          <div class="core-extra">
+            <div id="core-more" class="core-more" aria-live="off" hidden>
+              <div class="core-grid">${coreCards.slice(CORE_VISIBLE).join('')}</div>
+            </div>
+            <div class="core-toggle-row">
+              <button id="core-toggle" class="core-toggle" type="button" aria-expanded="false" aria-controls="core-more">
+                <span class="core-toggle-label"></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
+          </div>` : ''}
         </section>
 
         <footer class="footer-strip" aria-label="Footer">
@@ -795,6 +864,141 @@
         </footer>
         <div class="copyright"><span>© ${escapeHtml(site.footerYear || new Date().getFullYear())} ${escapeHtml(site.title)} – ${escapeHtml(site.handle)}</span><span>Built with passion.<i class="dot"></i></span></div>
       `;
+
+      setupCoreToggle(coreHiddenCount);
+    }
+
+    // Klappt die weiteren Core Projects zeilenweise aus und wieder ein.
+    // Die Kacheln einer Zeile erscheinen von links nach rechts und
+    // verschwinden beim Einklappen von rechts nach links.
+    function setupCoreToggle(hiddenCount) {
+      const button = document.getElementById('core-toggle');
+      if (!button) return;
+
+      const more = document.getElementById('core-more');
+      const grid = more.querySelector('.core-grid');
+      const row = button.parentElement;
+      const label = button.querySelector('.core-toggle-label');
+      const cards = [...grid.children];
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      let busy = false;
+
+      const setLabel = (expanded) => {
+        button.setAttribute('aria-expanded', String(expanded));
+        label.textContent = expanded
+          ? 'Show fewer projects'
+          : `Show ${hiddenCount} more ${hiddenCount === 1 ? 'project' : 'projects'}`;
+      };
+      const columnCount = () => getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+      const scrollToY = (y) => window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+
+      // Kacheln einblenden, sobald ihre Zeile sichtbar wird (auch beim Scrollen).
+      const observer = new IntersectionObserver((entries) => {
+        const columns = columnCount();
+        entries.forEach(({ isIntersecting, target }) => {
+          if (!isIntersecting) return;
+          observer.unobserve(target);
+          target.classList.remove('is-waiting');
+          target.animate(
+            [{ opacity: 0, transform: 'translateX(-36px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 420, delay: (cards.indexOf(target) % columns) * 130, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' }
+          );
+        });
+      }, { threshold: .15 });
+
+      // Ruft step(0..1) pro Bild auf. Scrollt der Besucher selbst, wird nicht dagegen gehalten.
+      function run(duration, step, done) {
+        let follow = true;
+        const release = () => { follow = false; };
+        const finish = () => {
+          window.removeEventListener('wheel', release);
+          window.removeEventListener('touchmove', release);
+          more.classList.remove('is-animating');
+          more.style.height = '';
+          busy = false;
+        };
+        busy = true;
+        more.classList.add('is-animating');
+        window.addEventListener('wheel', release, { passive: true });
+        window.addEventListener('touchmove', release, { passive: true });
+
+        const start = performance.now();
+        const frame = (now) => {
+          const t = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
+          step(ease(t), follow);
+          if (t < 1) return requestAnimationFrame(frame);
+          done?.();
+          finish();
+        };
+        duration ? requestAnimationFrame(frame) : frame(start);
+      }
+
+      function expand() {
+        const animated = !reducedMotion.matches;
+        more.hidden = false;
+        setLabel(true);
+
+        const height = more.offsetHeight;
+        const startY = window.scrollY;
+        // Nur so weit mitscrollen, dass die erste neue Zeile ganz zu sehen ist.
+        const firstRowBottom = cards[0].getBoundingClientRect().bottom + startY;
+        const targetY = Math.max(startY, firstRowBottom + row.offsetHeight + 40 - window.innerHeight);
+
+        if (animated) {
+          more.style.height = '0px';
+          cards.forEach(card => { card.classList.add('is-waiting'); observer.observe(card); });
+        }
+        run(animated ? Math.min(1100, 400 + height * .35) : 0, (p, follow) => {
+          more.style.height = `${height * p}px`;
+          if (follow) scrollToY(startY + (targetY - startY) * p);
+        });
+      }
+
+      function collapse() {
+        const animated = !reducedMotion.matches;
+        const columns = columnCount();
+        const startY = window.scrollY;
+        const buttonTop = row.getBoundingClientRect().top;
+        const moreTop = more.getBoundingClientRect().top;
+        const gap = parseFloat(getComputedStyle(row).marginTop) || 0;
+        // Was unterhalb des Bildschirms liegt, muss nicht sichtbar animiert werden.
+        const height = Math.max(0, Math.min(more.offsetHeight, window.innerHeight - moreTop));
+        const bounds = cards.map((card) => {
+          const rect = card.getBoundingClientRect();
+          return { bottom: rect.bottom - moreTop, height: rect.height, left: false };
+        });
+        setLabel(false);
+        observer.disconnect();
+
+        run(animated ? Math.min(1500, 500 + height * .7) : 0, (p, follow) => {
+          const current = height * (1 - p);
+          more.style.height = `${current}px`;
+          // Der Button bleibt an seiner Stelle, die Kacheln klappen darüber ein.
+          if (follow) scrollToY(Math.min(startY, moreTop + startY + current + gap - buttonTop));
+          if (!animated) return;
+          bounds.forEach((box, index) => {
+            if (box.left || current > box.bottom + box.height * 1.3) return;
+            box.left = true;
+            cards[index].animate(
+              [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-36px)' }],
+              { duration: 200, delay: (columns - 1 - index % columns) * 70, easing: 'ease-in', fill: 'both' }
+            );
+          });
+        }, () => {
+          more.hidden = true;
+          cards.forEach((card) => {
+            card.classList.remove('is-waiting');
+            card.getAnimations().forEach(animation => animation.cancel());
+          });
+        });
+      }
+
+      button.addEventListener('click', () => {
+        if (busy) return;
+        more.hidden ? expand() : collapse();
+      });
+      setLabel(false);
     }
 
     async function loadContent() {
