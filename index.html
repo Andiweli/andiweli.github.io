@@ -575,7 +575,7 @@
 }
 .core-more[hidden] { display: none; }
 .core-more.is-animating { overflow: hidden; }
-.core-more .repo-card.is-waiting { opacity: 0; }
+.core-more .repo-card[hidden] { display: none; }
 
 .core-toggle-row {
   position: sticky;
@@ -586,6 +586,7 @@
   margin-top: 22px;
   pointer-events: none;
 }
+.core-toggle-group { position: relative; display: flex; }
 .core-toggle {
   display: inline-flex;
   align-items: center;
@@ -615,9 +616,20 @@
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: transform .35s ease;
 }
-.core-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.core-toggle[hidden] { display: none; }
+/* "Show fewer" sitzt neben dem mittigen Button, damit dieser beim Klicken nicht wandert. */
+.core-toggle:not([hidden]) + .core-fewer {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 10px);
+  height: 100%;
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .core-toggle:not([hidden]) + .core-fewer { padding: 0 14px; }
+  .core-toggle:not([hidden]) + .core-fewer span { display: none; }
+}
     
     .repo-card {
       min-height: 158px;
@@ -847,10 +859,16 @@
               <div class="core-grid">${coreCards.slice(CORE_VISIBLE).join('')}</div>
             </div>
             <div class="core-toggle-row">
-              <button id="core-toggle" class="core-toggle" type="button" aria-expanded="false" aria-controls="core-more">
-                <span class="core-toggle-label"></span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-              </button>
+              <div class="core-toggle-group">
+                <button id="core-toggle" class="core-toggle" type="button" aria-controls="core-more">
+                  <span></span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <button id="core-fewer" class="core-toggle core-fewer" type="button" aria-controls="core-more" aria-label="Show fewer projects" hidden>
+                  <span>Show fewer</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+                </button>
+              </div>
             </div>
           </div>` : ''}
         </section>
@@ -865,140 +883,161 @@
         <div class="copyright"><span>© ${escapeHtml(site.footerYear || new Date().getFullYear())} ${escapeHtml(site.title)} – ${escapeHtml(site.handle)}</span><span>Built with passion.<i class="dot"></i></span></div>
       `;
 
-      setupCoreToggle(coreHiddenCount);
+      setupCoreToggle();
     }
 
-    // Klappt die weiteren Core Projects zeilenweise aus und wieder ein.
-    // Die Kacheln einer Zeile erscheinen von links nach rechts und
-    // verschwinden beim Einklappen von rechts nach links.
-    function setupCoreToggle(hiddenCount) {
-      const button = document.getElementById('core-toggle');
-      if (!button) return;
+    // Jeder Klick auf "Show more" blendet eine weitere Zeile Core Projects ein,
+    // Kachel für Kachel von links nach rechts. "Show fewer" klappt alles wieder
+    // bis auf die ersten 6 ein: Zeile für Zeile, von rechts nach links.
+    function setupCoreToggle() {
+      const moreButton = document.getElementById('core-toggle');
+      if (!moreButton) return;
 
+      const fewerButton = document.getElementById('core-fewer');
       const more = document.getElementById('core-more');
-      const grid = more.querySelector('.core-grid');
-      const row = button.parentElement;
-      const label = button.querySelector('.core-toggle-label');
-      const cards = [...grid.children];
+      const cards = [...more.querySelectorAll('.repo-card')];
+      const row = moreButton.closest('.core-toggle-row');
+      const fixedGrid = document.querySelector('#core > .core-grid');
+      // Wer im Betriebssystem Animationen abgeschaltet hat, bekommt nur das
+      // Ein- und Ausblenden, ohne gleitende Bewegung.
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      let shown = 0;
       let busy = false;
 
-      const setLabel = (expanded) => {
-        button.setAttribute('aria-expanded', String(expanded));
-        label.textContent = expanded
-          ? 'Show fewer projects'
-          : `Show ${hiddenCount} more ${hiddenCount === 1 ? 'project' : 'projects'}`;
-      };
-      const columnCount = () => getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+      const columnCount = () => getComputedStyle(fixedGrid).gridTemplateColumns.split(' ').length;
       const scrollToY = (y) => window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
 
-      // Kacheln einblenden, sobald ihre Zeile sichtbar wird (auch beim Scrollen).
-      const observer = new IntersectionObserver((entries) => {
+      // Desktop: 1 Zeile = 3 Kacheln, Tablet: 2 Zeilen = 4, Handy: 3 untereinander.
+      function nextCount() {
         const columns = columnCount();
-        entries.forEach(({ isIntersecting, target }) => {
-          if (!isIntersecting) return;
-          observer.unobserve(target);
-          target.classList.remove('is-waiting');
-          target.animate(
-            [{ opacity: 0, transform: 'translateX(-36px)' }, { opacity: 1, transform: 'none' }],
-            { duration: 420, delay: (cards.indexOf(target) % columns) * 130, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' }
-          );
+        const wanted = shown + (columns === 2 ? 4 : 3);
+        return Math.min(cards.length, Math.ceil(wanted / columns) * columns);
+      }
+
+      function updateButtons() {
+        const count = nextCount() - shown;
+        const focused = document.activeElement;
+        moreButton.querySelector('span').textContent = `Show ${count} more ${count === 1 ? 'project' : 'projects'}`;
+        moreButton.hidden = count === 0;
+        fewerButton.hidden = shown === 0;
+        // Tastaturfokus mitnehmen, wenn der gerade benutzte Button verschwindet.
+        if (focused === moreButton && moreButton.hidden) fewerButton.focus({ preventScroll: true });
+        if (focused === fewerButton && fewerButton.hidden) moreButton.focus({ preventScroll: true });
+      }
+
+      function fade(card, visible, delay) {
+        const shift = reducedMotion.matches ? 'none' : 'translateX(-40px)';
+        const states = [{ opacity: 0, transform: shift }, { opacity: 1, transform: 'none' }];
+        return card.animate(visible ? states : states.reverse(), {
+          duration: visible ? 480 : 200,
+          delay,
+          easing: visible ? 'cubic-bezier(.2,.7,.3,1)' : 'ease-in',
+          fill: visible ? 'backwards' : 'both'
         });
-      }, { threshold: .15 });
+      }
 
       // Ruft step(0..1) pro Bild auf. Scrollt der Besucher selbst, wird nicht dagegen gehalten.
       function run(duration, step, done) {
         let follow = true;
         const release = () => { follow = false; };
-        const finish = () => {
-          window.removeEventListener('wheel', release);
-          window.removeEventListener('touchmove', release);
-          more.classList.remove('is-animating');
-          more.style.height = '';
-          busy = false;
-        };
-        busy = true;
         more.classList.add('is-animating');
         window.addEventListener('wheel', release, { passive: true });
         window.addEventListener('touchmove', release, { passive: true });
 
         const start = performance.now();
         const frame = (now) => {
-          const t = duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
+          const t = Math.min(1, Math.max(0, (now - start) / duration));
           step(ease(t), follow);
           if (t < 1) return requestAnimationFrame(frame);
-          done?.();
-          finish();
+          window.removeEventListener('wheel', release);
+          window.removeEventListener('touchmove', release);
+          more.classList.remove('is-animating');
+          more.style.height = '';
+          done();
         };
-        duration ? requestAnimationFrame(frame) : frame(start);
+        requestAnimationFrame(frame);
       }
 
       function expand() {
-        const animated = !reducedMotion.matches;
-        more.hidden = false;
-        setLabel(true);
-
-        const height = more.offsetHeight;
+        const fresh = cards.slice(shown, nextCount());
         const startY = window.scrollY;
-        // Nur so weit mitscrollen, dass die erste neue Zeile ganz zu sehen ist.
-        const firstRowBottom = cards[0].getBoundingClientRect().bottom + startY;
-        const targetY = Math.max(startY, firstRowBottom + row.offsetHeight + 40 - window.innerHeight);
+        const from = more.offsetHeight;
+        more.hidden = false;
+        fresh.forEach((card, index) => { card.hidden = false; fade(card, true, index * 170); });
+        shown += fresh.length;
+        updateButtons();
 
-        if (animated) {
-          more.style.height = '0px';
-          cards.forEach(card => { card.classList.add('is-waiting'); observer.observe(card); });
+        const to = more.offsetHeight;
+        // Der Button bleibt möglichst an seiner Stelle, die neue Zeile bleibt aber immer im Bild.
+        const firstTop = fresh[0].closest('.core-grid').getBoundingClientRect().top + window.scrollY + fresh[0].offsetTop - cards[0].offsetTop;
+        const targetY = Math.max(startY, Math.min(startY + to - from, firstTop - 20));
+        if (reducedMotion.matches) {
+          scrollToY(targetY);
+          return;
         }
-        run(animated ? Math.min(1100, 400 + height * .35) : 0, (p, follow) => {
-          more.style.height = `${height * p}px`;
+        busy = true;
+        more.style.height = `${from}px`;
+        run(450, (p, follow) => {
+          more.style.height = `${from + (to - from) * p}px`;
           if (follow) scrollToY(startY + (targetY - startY) * p);
-        });
+        }, () => { busy = false; });
       }
 
       function collapse() {
-        const animated = !reducedMotion.matches;
+        const open = cards.slice(0, shown);
         const columns = columnCount();
         const startY = window.scrollY;
         const buttonTop = row.getBoundingClientRect().top;
         const moreTop = more.getBoundingClientRect().top;
         const gap = parseFloat(getComputedStyle(row).marginTop) || 0;
+        // Der Button bleibt an seiner Stelle, die Kacheln klappen darüber ein.
+        const follow = (height) => scrollToY(Math.min(startY, moreTop + startY + height + gap - buttonTop));
+        const reset = () => {
+          cards.forEach((card) => {
+            card.hidden = true;
+            card.getAnimations().forEach(animation => animation.cancel());
+          });
+          more.hidden = true;
+          shown = 0;
+          busy = false;
+          updateButtons();
+        };
+        busy = true;
+
+        if (reducedMotion.matches) {
+          const visible = open.filter((card) => {
+            const rect = card.getBoundingClientRect();
+            return rect.bottom > 0 && rect.top < window.innerHeight;
+          }).reverse();
+          const fades = visible.map((card, index) => fade(card, false, index * 50).finished);
+          Promise.allSettled(fades).then(() => { reset(); follow(0); });
+          return;
+        }
+
         // Was unterhalb des Bildschirms liegt, muss nicht sichtbar animiert werden.
         const height = Math.max(0, Math.min(more.offsetHeight, window.innerHeight - moreTop));
-        const bounds = cards.map((card) => {
+        const bounds = open.map((card) => {
           const rect = card.getBoundingClientRect();
           return { bottom: rect.bottom - moreTop, height: rect.height, left: false };
         });
-        setLabel(false);
-        observer.disconnect();
-
-        run(animated ? Math.min(1500, 500 + height * .7) : 0, (p, follow) => {
+        run(Math.min(1500, 500 + height * .7), (p, mayFollow) => {
           const current = height * (1 - p);
           more.style.height = `${current}px`;
-          // Der Button bleibt an seiner Stelle, die Kacheln klappen darüber ein.
-          if (follow) scrollToY(Math.min(startY, moreTop + startY + current + gap - buttonTop));
-          if (!animated) return;
+          if (mayFollow) follow(current);
           bounds.forEach((box, index) => {
             if (box.left || current > box.bottom + box.height * 1.3) return;
             box.left = true;
-            cards[index].animate(
-              [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-36px)' }],
-              { duration: 200, delay: (columns - 1 - index % columns) * 70, easing: 'ease-in', fill: 'both' }
-            );
+            fade(open[index], false, (columns - 1 - index % columns) * 70);
           });
-        }, () => {
-          more.hidden = true;
-          cards.forEach((card) => {
-            card.classList.remove('is-waiting');
-            card.getAnimations().forEach(animation => animation.cancel());
-          });
-        });
+        }, reset);
       }
 
-      button.addEventListener('click', () => {
-        if (busy) return;
-        more.hidden ? expand() : collapse();
-      });
-      setLabel(false);
+      cards.forEach((card) => { card.hidden = true; });
+      moreButton.addEventListener('click', () => { if (!busy) expand(); });
+      fewerButton.addEventListener('click', () => { if (!busy) collapse(); });
+      window.addEventListener('resize', () => { if (!busy) updateButtons(); });
+      updateButtons();
     }
 
     async function loadContent() {
