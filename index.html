@@ -565,71 +565,6 @@
   gap: 18px;
   margin-top: 18px;
 }
-
-/* Core Projects: alles nach den ersten 6 Kacheln ist ein- und ausklappbar */
-.core-extra { overflow-anchor: none; }
-.core-more {
-  display: flow-root;
-  margin: 0 -12px;
-  padding: 0 12px;
-}
-.core-more[hidden] { display: none; }
-.core-more.is-animating { overflow: hidden; }
-.core-more .repo-card[hidden] { display: none; }
-
-.core-toggle-row {
-  position: sticky;
-  bottom: 18px;
-  z-index: 5;
-  display: flex;
-  justify-content: center;
-  margin-top: 22px;
-  pointer-events: none;
-}
-.core-toggle-group { position: relative; display: flex; }
-.core-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 20px;
-  border: 1px solid rgba(242,93,73,.35);
-  border-radius: 12px;
-  background: rgba(255,255,255,.94);
-  color: var(--accent);
-  font: inherit;
-  font-size: .94rem;
-  font-weight: 760;
-  box-shadow: 0 12px 30px rgba(26,22,18,.12);
-  cursor: pointer;
-  pointer-events: auto;
-  transition: background .2s ease, color .2s ease;
-}
-.core-toggle:focus-visible { outline: 3px solid rgba(242,93,73,.4); outline-offset: 3px; }
-@media (hover: hover) {
-  .core-toggle:hover { background: var(--accent); color: #fff; }
-}
-.core-toggle svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.core-toggle[hidden] { display: none; }
-/* "Show fewer" sitzt neben dem mittigen Button, damit dieser beim Klicken nicht wandert. */
-.core-toggle:not([hidden]) + .core-fewer {
-  position: absolute;
-  top: 0;
-  left: calc(100% + 10px);
-  height: 100%;
-  white-space: nowrap;
-}
-@media (max-width: 720px) {
-  .core-toggle:not([hidden]) + .core-fewer { padding: 0 14px; }
-  .core-toggle:not([hidden]) + .core-fewer span { display: none; }
-}
     
     .repo-card {
       min-height: 158px;
@@ -658,6 +593,35 @@
     .repo-icon.windows { color: #1f8cff; }
     .repo-icon.apple { color: #11151c; }
     .repo-icon.vita { color: #2f6bf2; }
+
+    /* Core Projects ab Kachel 7: gleiten beim Scrollen herein und wieder hinaus.
+       --reveal-delay setzt das Skript, damit eine Zeile von links nach rechts erscheint. */
+    .repo-card.is-extra {
+      opacity: 0;
+      translate: -90px 0;
+      scale: .9;
+      transition:
+        transform .18s ease,
+        box-shadow .18s ease,
+        opacity .3s ease-in var(--reveal-delay, 0ms),
+        translate .35s ease-in var(--reveal-delay, 0ms),
+        scale .35s ease-in var(--reveal-delay, 0ms);
+    }
+    .repo-card.is-extra.is-in {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+      transition:
+        transform .18s ease,
+        box-shadow .18s ease,
+        opacity .5s ease-out var(--reveal-delay, 0ms),
+        translate .65s cubic-bezier(.2,.8,.25,1) var(--reveal-delay, 0ms),
+        scale .65s cubic-bezier(.2,.8,.25,1) var(--reveal-delay, 0ms);
+    }
+    @media print {
+      .repo-card.is-extra { opacity: 1; translate: none; scale: none; }
+    }
+
     .repo-card h4 { margin: 0; font-size: 1rem; color: #1d232b; line-height: 1.2; }
     .repo-card p { margin: 0; color: #3d434d; font-size: .86rem; line-height: 1.42; }
     .repo-meta { margin-top: auto; display: flex; justify-content: space-between; gap: 16px; color: #8b929b; font-size: .78rem; }
@@ -747,7 +711,7 @@
       vita: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="11" rx="3"/><path d="M8 17h8M9 20h6M7.2 9.5h3.2M8.8 8v3M15.2 9.5h.01M17.4 11.4h.01"/></svg>'
     };
 
-    // So viele Core Projects sind immer sichtbar, der Rest ist ausklappbar.
+    // So viele Core Projects sind immer sichtbar, alle weiteren erscheinen beim Scrollen.
     const CORE_VISIBLE = 6;
 
     function escapeHtml(value) {
@@ -789,18 +753,17 @@
         </article>
       `).join('');
 
-      const coreCards = (core.items || []).map((item) => {
+      const coreCards = (core.items || []).map((item, index) => {
         const icon = item.icon || 'editor';
         const fill = ['android', 'windows', 'apple'].includes(icon) ? 'fill' : '';
         return `
-          <a class="repo-card" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">
+          <a class="repo-card${index >= CORE_VISIBLE ? ' is-extra' : ''}" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">
             <div class="repo-head"><span class="repo-icon ${escapeHtml(icon)} ${fill}">${ICONS[icon] || ICONS.editor}</span><h4>${escapeHtml(item.title)}</h4></div>
             <p>${escapeHtml(item.description)}</p>
             <div class="repo-meta"><span>${escapeHtml(item.subtitle)}</span><span>${escapeHtml(item.tech)}</span></div>
           </a>
         `;
-      });
-      const coreHiddenCount = Math.max(0, coreCards.length - CORE_VISIBLE);
+      }).join('');
 
       document.getElementById('app').innerHTML = `
         <section id="home" class="hero">
@@ -852,25 +815,7 @@
             <div class="section-line"></div>
             <a class="view-link" href="${escapeHtml(core.viewAllUrl)}" target="_blank" rel="noopener">${escapeHtml(core.viewAllLabel)}</a>
           </div>
-          <div class="core-grid">${coreCards.slice(0, CORE_VISIBLE).join('')}</div>
-          ${coreHiddenCount ? `
-          <div class="core-extra">
-            <div id="core-more" class="core-more" aria-live="off" hidden>
-              <div class="core-grid">${coreCards.slice(CORE_VISIBLE).join('')}</div>
-            </div>
-            <div class="core-toggle-row">
-              <div class="core-toggle-group">
-                <button id="core-toggle" class="core-toggle" type="button" aria-controls="core-more">
-                  <span></span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </button>
-                <button id="core-fewer" class="core-toggle core-fewer" type="button" aria-controls="core-more" aria-label="Show fewer projects" hidden>
-                  <span>Show fewer</span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
-                </button>
-              </div>
-            </div>
-          </div>` : ''}
+          <div class="core-grid">${coreCards}</div>
         </section>
 
         <footer class="footer-strip" aria-label="Footer">
@@ -883,161 +828,58 @@
         <div class="copyright"><span>© ${escapeHtml(site.footerYear || new Date().getFullYear())} ${escapeHtml(site.title)} – ${escapeHtml(site.handle)}</span><span>Built with passion.<i class="dot"></i></span></div>
       `;
 
-      setupCoreToggle();
+      setupCoreReveal();
     }
 
-    // Jeder Klick auf "Show more" blendet eine weitere Zeile Core Projects ein,
-    // Kachel für Kachel von links nach rechts. "Show fewer" klappt alles wieder
-    // bis auf die ersten 6 ein: Zeile für Zeile, von rechts nach links.
-    function setupCoreToggle() {
-      const moreButton = document.getElementById('core-toggle');
-      if (!moreButton) return;
+    // Blendet die weiteren Core Projects automatisch ein, sobald ihre Zeile beim
+    // Herunterscrollen ganz im Bild ist (Kachel für Kachel von links nach rechts).
+    // Beim Hochscrollen verschwinden sie wieder von rechts nach links.
+    function setupCoreReveal() {
+      const cards = [...document.querySelectorAll('.repo-card.is-extra')];
+      if (!cards.length) return;
 
-      const fewerButton = document.getElementById('core-fewer');
-      const more = document.getElementById('core-more');
-      const cards = [...more.querySelectorAll('.repo-card')];
-      const row = moreButton.closest('.core-toggle-row');
-      const fixedGrid = document.querySelector('#core > .core-grid');
-      // Wer im Betriebssystem Animationen abgeschaltet hat, bekommt nur das
-      // Ein- und Ausblenden, ohne gleitende Bewegung.
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      let shown = 0;
-      let busy = false;
+      const grid = cards[0].parentElement;
+      let queued = false;
 
-      const columnCount = () => getComputedStyle(fixedGrid).gridTemplateColumns.split(' ').length;
-      const scrollToY = (y) => window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+      function update() {
+        queued = false;
+        const viewport = window.innerHeight;
+        // offsetTop statt der gezeichneten Position, damit die Animation die Messung nicht verfälscht.
+        const gridTop = grid.getBoundingClientRect().top - grid.offsetTop;
+        const entering = [];
+        const leaving = [];
 
-      // Desktop: 1 Zeile = 3 Kacheln, Tablet: 2 Zeilen = 4, Handy: 3 untereinander.
-      function nextCount() {
-        const columns = columnCount();
-        const wanted = shown + (columns === 2 ? 4 : 3);
-        return Math.min(cards.length, Math.ceil(wanted / columns) * columns);
-      }
+        cards.forEach((card) => {
+          const top = gridTop + card.offsetTop;
+          const bottom = top + card.offsetHeight;
+          const visible = card.classList.contains('is-in');
+          if (!visible && (bottom <= viewport - 10 || top <= viewport * .4)) entering.push({ card, bottom });
+          if (visible && bottom > viewport + 15 && top > viewport * .4) leaving.push({ card, top });
+        });
 
-      function updateButtons() {
-        const count = nextCount() - shown;
-        const focused = document.activeElement;
-        moreButton.querySelector('span').textContent = `Show ${count} more ${count === 1 ? 'project' : 'projects'}`;
-        moreButton.hidden = count === 0;
-        fewerButton.hidden = shown === 0;
-        // Tastaturfokus mitnehmen, wenn der gerade benutzte Button verschwindet.
-        if (focused === moreButton && moreButton.hidden) fewerButton.focus({ preventScroll: true });
-        if (focused === fewerButton && fewerButton.hidden) moreButton.focus({ preventScroll: true });
-      }
-
-      function fade(card, visible, delay) {
-        const shift = reducedMotion.matches ? 'none' : 'translateX(-40px)';
-        const states = [{ opacity: 0, transform: shift }, { opacity: 1, transform: 'none' }];
-        return card.animate(visible ? states : states.reverse(), {
-          duration: visible ? 480 : 200,
-          delay,
-          easing: visible ? 'cubic-bezier(.2,.7,.3,1)' : 'ease-in',
-          fill: visible ? 'backwards' : 'both'
+        let step = 0;
+        entering.forEach(({ card, bottom }) => {
+          // Was schon oberhalb des Bildschirms liegt, braucht keine Wartezeit.
+          card.style.setProperty('--reveal-delay', `${bottom < 0 ? 0 : step++ * 150}ms`);
+          card.classList.add('is-in');
+        });
+        step = 0;
+        leaving.reverse().forEach(({ card, top }) => {
+          card.style.setProperty('--reveal-delay', `${top > viewport ? 0 : step++ * 90}ms`);
+          card.classList.remove('is-in');
         });
       }
 
-      // Ruft step(0..1) pro Bild auf. Scrollt der Besucher selbst, wird nicht dagegen gehalten.
-      function run(duration, step, done) {
-        let follow = true;
-        const release = () => { follow = false; };
-        more.classList.add('is-animating');
-        window.addEventListener('wheel', release, { passive: true });
-        window.addEventListener('touchmove', release, { passive: true });
-
-        const start = performance.now();
-        const frame = (now) => {
-          const t = Math.min(1, Math.max(0, (now - start) / duration));
-          step(ease(t), follow);
-          if (t < 1) return requestAnimationFrame(frame);
-          window.removeEventListener('wheel', release);
-          window.removeEventListener('touchmove', release);
-          more.classList.remove('is-animating');
-          more.style.height = '';
-          done();
-        };
-        requestAnimationFrame(frame);
+      function queueUpdate() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
       }
 
-      function expand() {
-        const fresh = cards.slice(shown, nextCount());
-        const startY = window.scrollY;
-        const from = more.offsetHeight;
-        more.hidden = false;
-        fresh.forEach((card, index) => { card.hidden = false; fade(card, true, index * 170); });
-        shown += fresh.length;
-        updateButtons();
-
-        const to = more.offsetHeight;
-        // Der Button bleibt möglichst an seiner Stelle, die neue Zeile bleibt aber immer im Bild.
-        const firstTop = fresh[0].closest('.core-grid').getBoundingClientRect().top + window.scrollY + fresh[0].offsetTop - cards[0].offsetTop;
-        const targetY = Math.max(startY, Math.min(startY + to - from, firstTop - 20));
-        if (reducedMotion.matches) {
-          scrollToY(targetY);
-          return;
-        }
-        busy = true;
-        more.style.height = `${from}px`;
-        run(450, (p, follow) => {
-          more.style.height = `${from + (to - from) * p}px`;
-          if (follow) scrollToY(startY + (targetY - startY) * p);
-        }, () => { busy = false; });
-      }
-
-      function collapse() {
-        const open = cards.slice(0, shown);
-        const columns = columnCount();
-        const startY = window.scrollY;
-        const buttonTop = row.getBoundingClientRect().top;
-        const moreTop = more.getBoundingClientRect().top;
-        const gap = parseFloat(getComputedStyle(row).marginTop) || 0;
-        // Der Button bleibt an seiner Stelle, die Kacheln klappen darüber ein.
-        const follow = (height) => scrollToY(Math.min(startY, moreTop + startY + height + gap - buttonTop));
-        const reset = () => {
-          cards.forEach((card) => {
-            card.hidden = true;
-            card.getAnimations().forEach(animation => animation.cancel());
-          });
-          more.hidden = true;
-          shown = 0;
-          busy = false;
-          updateButtons();
-        };
-        busy = true;
-
-        if (reducedMotion.matches) {
-          const visible = open.filter((card) => {
-            const rect = card.getBoundingClientRect();
-            return rect.bottom > 0 && rect.top < window.innerHeight;
-          }).reverse();
-          const fades = visible.map((card, index) => fade(card, false, index * 50).finished);
-          Promise.allSettled(fades).then(() => { reset(); follow(0); });
-          return;
-        }
-
-        // Was unterhalb des Bildschirms liegt, muss nicht sichtbar animiert werden.
-        const height = Math.max(0, Math.min(more.offsetHeight, window.innerHeight - moreTop));
-        const bounds = open.map((card) => {
-          const rect = card.getBoundingClientRect();
-          return { bottom: rect.bottom - moreTop, height: rect.height, left: false };
-        });
-        run(Math.min(1500, 500 + height * .7), (p, mayFollow) => {
-          const current = height * (1 - p);
-          more.style.height = `${current}px`;
-          if (mayFollow) follow(current);
-          bounds.forEach((box, index) => {
-            if (box.left || current > box.bottom + box.height * 1.3) return;
-            box.left = true;
-            fade(open[index], false, (columns - 1 - index % columns) * 70);
-          });
-        }, reset);
-      }
-
-      cards.forEach((card) => { card.hidden = true; });
-      moreButton.addEventListener('click', () => { if (!busy) expand(); });
-      fewerButton.addEventListener('click', () => { if (!busy) collapse(); });
-      window.addEventListener('resize', () => { if (!busy) updateButtons(); });
-      updateButtons();
+      window.addEventListener('scroll', queueUpdate, { passive: true });
+      window.addEventListener('resize', queueUpdate);
+      new ResizeObserver(queueUpdate).observe(document.body);
+      queueUpdate();
     }
 
     async function loadContent() {
